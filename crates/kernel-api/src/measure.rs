@@ -77,3 +77,15 @@ pub trait Measures: Backend {
     /// How far `body` runs past `end` along `toward` (mm); 0 when none of it lies past.
     fn reach_past(&self, body: &Self::Form, end: Vec3, toward: Vec3) -> Result<f64, Self::Error>;
 }
+
+/// Why a turn about an axis cannot make a side parallel to a line (`turn_to_parallel`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ParallelTurnError {
+    /// The given normal is not square to the axis.
+    NotASide,
+    /// The axis, normal or line is a zero or non-finite vector.
+    NotALine,
+    /// The line runs along the axis: turning about the axis never makes a perpendicular direction
+    /// parallel to it.
+    AlongAxis,
+}

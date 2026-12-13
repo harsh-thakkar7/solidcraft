@@ -42,6 +42,9 @@ pub use solidcraft_kernel_api::error::{KernelError, Result};
 /// Where converted imports are kept: kernel-api's trait, as the solidcore build names it.
 #[cfg(not(feature = "solidcore"))]
 pub use solidcraft_kernel_api::import::ImportStore;
+/// The stub build's direction and frame measures and their refusal, under the solidcore build's names.
+#[cfg(not(feature = "solidcore"))]
+pub use solidcraft_kernel_api::measure::ParallelTurnError;
 /// The stub build's STEP and IGES export, under the solidcore build's names: kernel-api's values,
 /// every write refused.
 #[cfg(not(feature = "solidcore"))]
@@ -61,6 +64,8 @@ pub use stub::bead;
 /// re-exports from its adapter, each refused.
 #[cfg(not(feature = "solidcore"))]
 pub use stub::body::*;
+#[cfg(not(feature = "solidcore"))]
+pub use stub::edge_turn::{angle_between_deg, coaxial_overlap, cone_radius, distance_to_line, frame_z_deviation, rigid_pose_delta, turn_to_parallel};
 #[cfg(not(feature = "solidcore"))]
 pub use stub::export::{
     ExportBody, ExportProduct, iges_export_bodies, iges_to_step_bytes, like_features, step_export_bodies, step_export_bodies_with_pmi,
