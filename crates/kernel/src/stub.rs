@@ -12,6 +12,8 @@ pub mod bead;
 pub mod body;
 /// The stub build's DXF geometry: every path refused, no check passed.
 pub(crate) mod dxf;
+/// The stub build's STEP and IGES export: kernel-api's values, every write refused.
+pub mod export;
 /// The stub build's hidden lines: kernel-api's values, every drawing refused.
 pub mod hlr;
 /// The stub build's check of an import's parts (none runs) and its STEP reads (refused).
