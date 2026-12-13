@@ -54,8 +54,16 @@ pub struct Body {
 pub type LetGoForm = Arc<dyn std::any::Any + Send + Sync>;
 
 /// The topology of a body whose kernel gives none: no faces, edges or vertices.
-static NO_TOPOLOGY: Topology =
-    Topology { faces: Vec::new(), edges: Vec::new(), vertices: 0, material_regions: 0, shells: 0, face_shells: 0, shell_members: Vec::new() };
+static NO_TOPOLOGY: Topology = Topology {
+    faces: Vec::new(),
+    edges: Vec::new(),
+    vertices: 0,
+    material_regions: 0,
+    shells: 0,
+    face_shells: 0,
+    shell_members: Vec::new(),
+    regions: Vec::new(),
+};
 
 /// An edge's curve, as the kernel holding its body gives it.
 #[derive(Debug)]
