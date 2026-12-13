@@ -2655,8 +2655,13 @@ fn resolve_insert_pick(
     let planar_faces: Vec<usize> = match pick.kind {
         BorePickKind::Face => vec![pick.index],
         BorePickKind::Edge => {
-            let mut faces: Vec<usize> =
-                body.body.record().edges.get(pick.index).map(|e| e.uses.iter().map(|u| u.face as usize).collect()).unwrap_or_default();
+            let mut faces: Vec<usize> = body
+                .body
+                .try_record()
+                .ok()
+                .and_then(|r| r.edges.get(pick.index))
+                .map(|e| e.uses.iter().map(|u| u.face as usize).collect())
+                .unwrap_or_default();
             faces.sort_unstable();
             faces.dedup();
             faces
@@ -2906,7 +2911,7 @@ fn wall_from_cylinder(body: &solidcraft_kernel::Body, c: solidcraft_kernel::Cyli
 /// A blind drill tip meets the bore only at its wide rim.
 fn countersink_bore(body: &solidcraft_kernel::Body, face: usize) -> Option<(usize, solidcraft_kernel::CylinderFace, Vec3)> {
     let (cone, _) = solidcraft_kernel::cone_face(body, face).filter(|(cone, _)| cone.internal)?;
-    let record = body.record();
+    let record = body.try_record().ok()?;
     for index in solidcraft_kernel::face_edge_indices(body, face) {
         let edge = record.edges.get(index)?;
         let Some(rim) = solidcraft_kernel::edge_circle(body, index) else { continue };
@@ -2939,7 +2944,7 @@ fn picked_wall(body: &solidcraft_doc::ModelBody, pick: &BorePick, require_intern
             if v.dot(rim.axis).abs() > tol || (v.len() - rim.radius).abs() > tol {
                 return None;
             }
-            body.body.record().edges.get(pick.index)?.uses.iter().map(|u| u.face as usize).collect()
+            body.body.try_record().ok()?.edges.get(pick.index)?.uses.iter().map(|u| u.face as usize).collect()
         }
     };
     let on_face = |face| body.body.point_lies_on_face(face, pick.point.0, tol).ok().flatten();

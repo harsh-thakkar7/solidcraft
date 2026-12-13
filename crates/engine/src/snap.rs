@@ -273,7 +273,7 @@ fn face_points(s: &Session, sel: &Sel) -> Vec<Found> {
 /// circle's seam), the middle of every straight edge and the centre of every round edge, holes
 /// included. Each comes with a point inside the edge it belongs to, which finds that edge again.
 fn outline_points(body: &Body, face: usize) -> Vec<(Vec3, SnapKind, Vec3)> {
-    let record = body.record();
+    let Ok(record) = body.try_record() else { return Vec::new() };
     let Some(f) = record.faces.get(face) else { return Vec::new() };
     let tol = (body.size() * 1e-7).max(1e-9) * 100.0;
     let mut out = Vec::new();

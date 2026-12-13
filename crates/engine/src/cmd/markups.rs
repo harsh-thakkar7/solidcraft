@@ -207,8 +207,8 @@ fn faces_named(b: &ModelBody, name: &str) -> Vec<usize> {
 /// `model.edges` lists them, without the number that tells repeated ones apart).
 fn edge_face_names(b: &ModelBody) -> Vec<String> {
     let faces = solidcraft_doc::naming::face_names(b);
-    b.body
-        .record()
+    let Ok(record) = b.body.try_record() else { return Vec::new() };
+    record
         .edges
         .iter()
         .map(|e| {
@@ -248,7 +248,7 @@ fn nearest_on_face(b: &ModelBody, face: usize, p: Vec3) -> Option<(Vec3, f64)> {
 /// A point on edge `edge` of `b` near `p`, exactly: `p` taken onto the edge's two faces in turn
 /// until it lies on both (an edge is where they meet).
 fn near_edge(b: &ModelBody, edge: usize, p: Vec3) -> Option<Vec3> {
-    let faces: Vec<usize> = b.body.record().edges.get(edge)?.uses.iter().map(|u| u.face as usize).collect();
+    let faces: Vec<usize> = b.body.try_record().ok()?.edges.get(edge)?.uses.iter().map(|u| u.face as usize).collect();
     let (first, second) = (*faces.first()?, *faces.get(1).or(faces.first())?);
     let mut q = p;
     for _ in 0..8 {

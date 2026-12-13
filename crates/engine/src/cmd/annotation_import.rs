@@ -132,8 +132,9 @@ pub(in crate::cmd) fn add_step_pmi(s: &mut Session, text: &str, import: &StepImp
             _ => {
                 let edge = edge_names(b).get(which).filter(|n| !n.is_empty()).cloned().ok_or("its edge has no name")?;
                 // The box goes beside the edge's start, from the body's record.
-                let record = b.body.record();
-                let start = record.edges.get(which).and_then(|e| record.vertices.get(e.vertices[0] as usize)).map(|v| Vec3::from(v.point));
+                let start = b.body.try_record().ok().and_then(|record| {
+                    record.edges.get(which).and_then(|e| record.vertices.get(e.vertices[0] as usize)).map(|v| Vec3::from(v.point))
+                });
                 let local = start.map(|p| on.to_local(p)).map_or([0.0, 0.0], |p| [p.x, p.y]);
                 Ok((
                     ModelControls::Edge {

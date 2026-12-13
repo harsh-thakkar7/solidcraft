@@ -388,7 +388,9 @@ pub(super) fn offset_joins(body: &Body, planes: &[Plane], telling: Option<&CutFa
     let Some((history, first)) = traced(body).zip(planes.first()) else {
         return joins;
     };
-    let record = body.record();
+    let Ok(record) = body.try_record() else {
+        return joins;
+    };
     let tol = body.planar_edges_tolerance();
     let corrected = |face: usize| match telling {
         Some(CutFaces::Coplanar(parts)) => parts.get(&face),
@@ -538,7 +540,7 @@ fn faces_on(body: &Body, telling: impl std::borrow::Borrow<CutFaces>, planes: &[
 /// Read the trimmed face in plane coordinates. Exact curves are required before a Boolean;
 /// a spline sampled for the display hatcher cannot define the material on a jog.
 fn face_region(body: &Body, index: usize, basis: &Plane, exact: bool, nets: &mut usize) -> Option<Region2> {
-    let record = body.record();
+    let record = body.try_record().ok()?;
     let face = record.faces.get(index)?;
     let loops: Vec<&[solidcraft_kernel::api::record::brep::OrientedEdge]> = face
         .loops
