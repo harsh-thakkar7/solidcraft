@@ -22,6 +22,9 @@ pub use solidcraft_kernel_api::face_debug::{BlendKind, CurveKind, FaceDebug, Fac
 pub use solidcraft_kernel_api::face_surface::FaceSurface;
 use solidcraft_kernel_api::history::History;
 pub use solidcraft_kernel_api::look::{COLOUR_NAME_MAX, FacePaint, Paint, colour_name};
+/// How [`Body::export_mesh`] meshes and what it reports: kernel-api's values, as the solidcore
+/// build names them.
+pub use solidcraft_kernel_api::mesh_export::{MESH_MIN_ANGLE, MeshSpec, PlanStats, PlanarFaces, ShapeLimit, Unshaped};
 pub use solidcraft_kernel_api::{DisplayGuide, DisplayGuidePoint, GuidedMesh, Mesh, MeshTolerance};
 
 use super::{NO_KERNEL, unanswered};
@@ -426,6 +429,22 @@ impl Body {
     /// Always, in the stub build: it meshes no body.
     pub fn mesh_with_plan(&self, _t: &MeshTolerance, _plan: &solidcraft_kernel_api::TessPlan) -> Result<Mesh> {
         refused("a mesh of the body from its plan")
+    }
+
+    /// The body meshed for export to `spec`, with what the mesher reported.
+    ///
+    /// # Errors
+    /// Always, in the stub build: it meshes no body.
+    pub fn export_mesh(&self, _spec: &MeshSpec) -> Result<(Mesh, PlanStats)> {
+        refused("an export mesh of the body")
+    }
+
+    /// [`Body::export_mesh`], with the faces on a plane meshed as `planar` says.
+    ///
+    /// # Errors
+    /// Always, in the stub build: it meshes no body.
+    pub fn export_mesh_with(&self, _spec: &MeshSpec, _planar: PlanarFaces) -> Result<(Mesh, PlanStats)> {
+        refused("an export mesh of the body")
     }
 
     /// Whether an edge of the body may lie within `reach` of `p`: `false` only where a bound
@@ -1419,6 +1438,26 @@ pub fn union_all(_bodies: &[&Body]) -> Result<Body> {
 /// Always, in the stub build.
 pub fn mesh_body(_positions: &[Vec3], _triangles: &[[u32; 3]]) -> Result<Body> {
     refused("mesh body")
+}
+
+/// A mesh body from triangles with their corner normals and the fan diagonals a reader marked.
+///
+/// # Errors
+/// Always, in the stub build.
+pub fn mesh_body_with_fan_diagonals(
+    _positions: &[Vec3],
+    _triangles: &[[u32; 3]],
+    _normals: &[[Vec3; 3]],
+    _fan_diagonals: &[[u32; 2]],
+) -> Result<Body> {
+    refused("mesh body")
+}
+
+/// `m` placed by the rigid matrix `t`: in the stub build, nothing, as for a matrix that is not a
+/// rotation and translation (the stub reads no placement).
+#[must_use]
+pub fn placed_mesh(_m: &Mesh, _t: &[[f64; 4]; 4]) -> Option<Mesh> {
+    unanswered("placed_mesh", None)
 }
 
 /// The box with corners `a` and `b`.

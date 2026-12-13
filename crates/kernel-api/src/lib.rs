@@ -78,6 +78,7 @@ pub mod import_records;
 pub mod lines;
 pub mod look;
 pub mod measure;
+pub mod mesh_export;
 pub mod mesh_fit;
 pub mod modelling;
 pub mod nets;
