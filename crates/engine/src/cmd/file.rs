@@ -5397,7 +5397,9 @@ fn export_obj(s: &Session, path: &str, bodies: &[String], quality: solidcraft_io
     let mtl_name = mtl_path.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_else(|| String::from("model.mtl"));
     let files = solidcraft_io::export_obj(&s.doc.painted(&*s.world_state()?), bodies, &mtl_name, quality)?;
     let mut targets: Vec<(String, &[u8])> = Vec::new();
-    targets.push((mtl_path.to_string_lossy().to_string(), files.mtl.as_bytes()));
+    if !files.mtl.is_empty() {
+        targets.push((mtl_path.to_string_lossy().to_string(), files.mtl.as_bytes()));
+    }
     targets.push((path.to_string(), files.obj.as_bytes()));
     for (t, _) in &targets {
         make_export_folder(t)?;
